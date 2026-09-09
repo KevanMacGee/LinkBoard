@@ -93,14 +93,25 @@ All tasks start **open**. Sizes are relative: **S** is a focused edit/check, **M
 
 ### LB-01 — Establish a recoverable personal-data baseline
 
-**Order:** first. **Size:** S/M. **Depends on:** nothing.
+~~**Order:** first. **Size:** S/M. **Depends on:** nothing.~~ Completed
 
 The app contains real links. Before changing storage, ownership, or the supported entry point, identify where the owner currently opens it and which copy contains the latest data.
 
-- [ ] Record the current app URL/origin, source entry point, and configured Supabase project without recording secrets.
-- [ ] Export the current browser board and back up the relevant remote board; preserve both if they differ. Keep personal exports outside version control.
-- [ ] Verify a restore with disposable data/environment, including card counts, notes, IDs, and order.
-- [ ] Record where the backup is and how to recover it. Do not assume a same-browser localStorage copy is an independent backup.
+- [x] Record the current app URL/origin, source entry point, and configured Supabase project without recording secrets.
+- [x] Export the current browser board and back up the relevant remote board; preserve both if they differ. Keep personal exports outside version control.
+- [x] Verify a restore with disposable data/environment, including card counts, notes, IDs, and order.
+- [x] Record where the backup is and how to recover it. Do not assume a same-browser localStorage copy is an independent backup.
+
+1. **App URL/origin:** http://localhost:3000 This is the repository’s documented local launch URL, opened by [app/start-app.bat (line 2)](C:/Users/User/Development/linkboard/app/start-app.bat:2) but it is not used except for demo and building purposes.
+    **Current app URL/origin:** `https://linkboard.pages.dev/`
+    **Source entry point:** the Cloudflare Pages deployment serving the LinkBoard app; the local `app/index.html` is the source entry file.
+    **Configured Supabase project:**  
+    Project reference: `pcwighpffrqvvqlxcpru`  
+    Project URL: `https://pcwighpffrqvvqlxcpru.supabase.co`
+    **Publishable key:** sb_publishable_9qvYVR9ElVK9p28eAC8vOg_FA5S7fTW
+2. Both exported
+3. Both verified
+4. In the ignore/ folder
 
 ### LB-02 — Verify database access and capture the schema
 
