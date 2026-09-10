@@ -14,5 +14,8 @@
   "type": "commonjs",
   "dependencies": {
     "@supabase/supabase-js": "^2.104.1"
+  },
+  "devDependencies": {
+    "supabase": "2.117.0"
   }
 }
