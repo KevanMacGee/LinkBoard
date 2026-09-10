@@ -21,19 +21,19 @@ Terminology: “remove the static version” means retire the downloadable, inli
 
 Dates below come from local Git history unless marked as owner context. They describe recorded changes, not proof of a deployment or a complete test pass.
 
-| When | Milestone | Evidence / significance |
-| --- | --- | --- |
-| Original concept | Personal link organizer with a local-only privacy angle | Owner context. Explains localStorage and the standalone distribution. |
-| Nov. 3–4, 2025 | Application split into separate source files; follow-up fixes | `777c946`, `6459902`. Current `app/` structure grew from this work. |
-| Nov. 13, 2025 | Inline builder and npm build/watch commands added and repaired | `3714954`, `8988d0d`, `485ae94`. Supported the now-retired product idea. |
-| Nov.–Dec. 2025 | Import/reset confirmations, bookmarklet behavior, remembered column, and card ordering refined | Examples: `6222674`, `9c51268`, `a56e92b`. Personal-use workflow matured. |
-| Apr. 14–23, 2026 | Dialog refinements, dated exports, migration planning, and layout work | `13b701e`, `37f6fb1`, `97e4771`, `edc4e40`. Planning preceded database integration. |
-| Apr. 24, 2026 | Supabase client and persistence integration added; load-path logging added | `039443a`, `1851ab9`, `6c51882`. Cloud reads/writes with local fallback entered the app. |
-| Apr. 25, 2026 | Delete-card dialog styling refined | `d85734b`. Continued personal-tool polish. |
-| July 12–13, 2026 | Housekeeping and two project summaries added | `d7fd12d`, `0e06e64`. Summaries are snapshots of this period. |
-| July 13, 2026 | Bookmarklet dialog moved after asynchronous storage loading | Actual code change: `0dedfc8`; explanatory follow-up: `67ef2a1`. Prevents filling its column selector from temporary blank state. Keep this fix during refactors. |
-| Sept. 7, 2026 | Cloud direction reaffirmed; removal of standalone version requested; landing-page scope clarified | Owner context and this roadmap. Implementation tasks below remain open. |
-| Sept. 8, 2026 | Paid SaaS confirmed as the destination; possible introductory offers discussed | Owner context. Expanded commercial milestones below replace the earlier suggestion to decide later whether paid plans are justified. |
+| When             | Milestone                                                                                         | Evidence / significance                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Original concept | Personal link organizer with a local-only privacy angle                                           | Owner context. Explains localStorage and the standalone distribution.                                                                                             |
+| Nov. 3–4, 2025   | Application split into separate source files; follow-up fixes                                     | `777c946`, `6459902`. Current `app/` structure grew from this work.                                                                                               |
+| Nov. 13, 2025    | Inline builder and npm build/watch commands added and repaired                                    | `3714954`, `8988d0d`, `485ae94`. Supported the now-retired product idea.                                                                                          |
+| Nov.–Dec. 2025   | Import/reset confirmations, bookmarklet behavior, remembered column, and card ordering refined    | Examples: `6222674`, `9c51268`, `a56e92b`. Personal-use workflow matured.                                                                                         |
+| Apr. 14–23, 2026 | Dialog refinements, dated exports, migration planning, and layout work                            | `13b701e`, `37f6fb1`, `97e4771`, `edc4e40`. Planning preceded database integration.                                                                               |
+| Apr. 24, 2026    | Supabase client and persistence integration added; load-path logging added                        | `039443a`, `1851ab9`, `6c51882`. Cloud reads/writes with local fallback entered the app.                                                                          |
+| Apr. 25, 2026    | Delete-card dialog styling refined                                                                | `d85734b`. Continued personal-tool polish.                                                                                                                        |
+| July 12–13, 2026 | Housekeeping and two project summaries added                                                      | `d7fd12d`, `0e06e64`. Summaries are snapshots of this period.                                                                                                     |
+| July 13, 2026    | Bookmarklet dialog moved after asynchronous storage loading                                       | Actual code change: `0dedfc8`; explanatory follow-up: `67ef2a1`. Prevents filling its column selector from temporary blank state. Keep this fix during refactors. |
+| Sept. 7, 2026    | Cloud direction reaffirmed; removal of standalone version requested; landing-page scope clarified | Owner context and this roadmap. Implementation tasks below remain open.                                                                                           |
+| Sept. 8, 2026    | Paid SaaS confirmed as the destination; possible introductory offers discussed                    | Owner context. Expanded commercial milestones below replace the earlier suggestion to decide later whether paid plans are justified.                              |
 
 ## 3. Starting point and evidence limits
 
@@ -51,18 +51,18 @@ Three qualifications matter when reusing the earlier summaries:
 
 Use milestones rather than calendar deadlines: the owner's available time and the live database findings are unknown. Work on one task at a time; finish its acceptance checks before opening several others.
 
-| Order | Milestone | Tasks | Exit condition |
-| --- | --- | --- | --- |
-| Start | Establish recovery and access facts | LB-01–02 | Existing data is recoverable; database access is understood and any confirmed exposure is addressed. |
-| Next | Retire the obsolete distribution | LB-03–05 | One supported application entry point, clean setup instructions, and no active standalone conversion path. |
-| Then | Make personal cloud use dependable | LB-06–09 | Save status is honest; failed/offline edits survive reload; conflicting and partial saves are handled. |
-| Then | Introduce private accounts | LB-10–12 | Existing data belongs to the owner; two test accounts cannot access each other's data. |
-| Then | Prepare a small hosted beta | LB-13–15 | Stable URL, usable onboarding, tested core flows, and basic operational readiness. |
-| Plan early; deliver after account foundations | Define the paid product and access model | LB-16–17 | Regular plan rules, payment architecture, and enforceable account limits are defined. |
-| Then | Implement payments and account billing | LB-18–20 | Checkout, verified payment events, renewals, cancellation, and recovery work end to end. |
-| Before paid launch | Validate and release the paid service | LB-22 | Pricing/onboarding and operating procedures are ready; the paid lifecycle is tested. |
-| Optional, around launch | Run a bounded introductory offer | LB-21 | Chosen offer is enforced, clearly explained, measured, and can stop accepting new customers without breaking existing promises. |
-| Later | Expand the product | LB-23 | Further features are selected from user needs. |
+| Order                                         | Milestone                                | Tasks    | Exit condition                                                                                                                  |
+| --------------------------------------------- | ---------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Start                                         | Establish recovery and access facts      | LB-01–02 | Existing data is recoverable; database access is understood and any confirmed exposure is addressed.                            |
+| Next                                          | Retire the obsolete distribution         | LB-03–05 | One supported application entry point, clean setup instructions, and no active standalone conversion path.                      |
+| Then                                          | Make personal cloud use dependable       | LB-06–09 | Save status is honest; failed/offline edits survive reload; conflicting and partial saves are handled.                          |
+| Then                                          | Introduce private accounts               | LB-10–12 | Existing data belongs to the owner; two test accounts cannot access each other's data.                                          |
+| Then                                          | Prepare a small hosted beta              | LB-13–15 | Stable URL, usable onboarding, tested core flows, and basic operational readiness.                                              |
+| Plan early; deliver after account foundations | Define the paid product and access model | LB-16–17 | Regular plan rules, payment architecture, and enforceable account limits are defined.                                           |
+| Then                                          | Implement payments and account billing   | LB-18–20 | Checkout, verified payment events, renewals, cancellation, and recovery work end to end.                                        |
+| Before paid launch                            | Validate and release the paid service    | LB-22    | Pricing/onboarding and operating procedures are ready; the paid lifecycle is tested.                                            |
+| Optional, around launch                       | Run a bounded introductory offer         | LB-21    | Chosen offer is enforced, clearly explained, measured, and can stop accepting new customers without breaking existing promises. |
+| Later                                         | Expand the product                       | LB-23    | Further features are selected from user needs.                                                                                  |
 
 LB-02 can move a minimal owner login/access fix to the front if it reveals exposed personal data. Otherwise, complete the straightforward retirement work while tackling storage reliability. Landing-page design never blocks these early milestones.
 
@@ -72,12 +72,12 @@ Start the decisions in LB-16 and the design portion of LB-17 before finalizing t
 
 Use one account identity and keep these concepts separate:
 
-| Concept | What it means | Why keep it separate? |
-| --- | --- | --- |
-| Plan / entitlement | What the account may do: bookmark cap, features, and access expiry. An entitlement is a recorded right to use something. | A discount does not necessarily change features; a capped lifetime offer does. |
-| Price / payment terms | Amount, currency, one-time versus recurring payment, and billing interval. | Several prices or offers can grant the same access. Avoid baking `$0.99` or a provider price ID into card-creation logic. |
-| Promotion | Eligibility, redemption window, cohort size, and special terms. | Closing a “first 20 customers” campaign must not cancel access already granted. |
-| Billing state | Provider-confirmed payment/subscription status and relevant dates. | A completed browser redirect is not proof that a payment succeeded. |
+| Concept               | What it means                                                                                                            | Why keep it separate?                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Plan / entitlement    | What the account may do: bookmark cap, features, and access expiry. An entitlement is a recorded right to use something. | A discount does not necessarily change features; a capped lifetime offer does.                                            |
+| Price / payment terms | Amount, currency, one-time versus recurring payment, and billing interval.                                               | Several prices or offers can grant the same access. Avoid baking `$0.99` or a provider price ID into card-creation logic. |
+| Promotion             | Eligibility, redemption window, cohort size, and special terms.                                                          | Closing a “first 20 customers” campaign must not cancel access already granted.                                           |
+| Billing state         | Provider-confirmed payment/subscription status and relevant dates.                                                       | A completed browser redirect is not proof that a payment succeeded.                                                       |
 
 These are logical responsibilities, not a requirement to create four specific tables or a general-purpose pricing engine. A small explicit model can support one regular paid plan plus a named promotional offer.
 
@@ -101,7 +101,6 @@ The app contains real links. Before changing storage, ownership, or the supporte
 - [x] Export the current browser board and back up the relevant remote board; preserve both if they differ. Keep personal exports outside version control.
 - [x] Verify a restore with disposable data/environment, including card counts, notes, IDs, and order.
 - [x] Record where the backup is and how to recover it. Do not assume a same-browser localStorage copy is an independent backup.
-
 1. **App URL/origin:** http://localhost:3000 This is the repository’s documented local launch URL, opened by [app/start-app.bat (line 2)](C:/Users/User/Development/linkboard/app/start-app.bat:2) but it is not used except for demo and building purposes.
     **Current app URL/origin:** `https://linkboard.pages.dev/`
     **Source entry point:** the Cloudflare Pages deployment serving the LinkBoard app; the local `app/index.html` is the source entry file.
@@ -116,13 +115,23 @@ The app contains real links. Before changing storage, ownership, or the supporte
 ### LB-02 — Verify database access and capture the schema
 
 **Order:** first, alongside baseline work. **Size:** M. **Depends on:** LB-01 before any mutation.
+N.B. The below was edited by user.
 
 Inspect the configured hosted project's tables, foreign keys, grants, RLS policies, and ownership values. Local source does not establish those facts. A publishable browser key alone is not a leaked server secret.
 
-- [ ] Record what unsigned callers can read and change, using disposable records for any write test.
-- [ ] Record the actual schema for `boards`, `columns`, and `cards`, including `client_id`, positions, and relationships; put a reproducible schema/migration baseline in the repository.
-- [ ] If access is unsafe, address it immediately, including a minimal owner sign-in if needed. “Personal use” does not justify public write access.
-- [ ] Verify the owner's access still works and unauthorized access fails; record results and unresolved limitations.
+- [x] Confirm that the live Supabase setup matches what the current Linkboard code expects.
+
+- [x] Use the connected Supabase plugin to inspect the existing Linkboard project. Capture the current database schema in the repository so the project has an authoritative record of its tables, columns, relationships, and relevant existing RLS/auth configuration.
+
+- [x] Use Supabase's schema export/pull capability where appropriate rather than manually recreating the schema from the application code.
+
+
+
+1. Confirmed
+
+2. Completed and it now lives in the folder supabase/
+
+3. See #2 above
 
 ### LB-03 — Remove the standalone version and inline builder
 
@@ -343,9 +352,9 @@ For each task, record `Open`, `In progress`, `Blocked`, or `Done` next to its he
 
 After implementation, append one row below and update the task status. Include the commit and useful verification details; an implemented feature with untested hosted behavior should say so. This keeps the roadmap from becoming another stale summary.
 
-| Completion date | Task | Change / decision | Evidence and remaining limitations |
-| --- | --- | --- | --- |
-| — | — | No roadmap implementation tasks completed as part of this document. | Initial baseline: September 7, 2026, `67ef2a1`. |
+| Completion date | Task | Change / decision                                                   | Evidence and remaining limitations              |
+| --------------- | ---- | ------------------------------------------------------------------- | ----------------------------------------------- |
+| —               | —    | No roadmap implementation tasks completed as part of this document. | Initial baseline: September 7, 2026, `67ef2a1`. |
 
 Planning revision, September 8, 2026: paid SaaS made explicit; LB-16 expanded and LB-17–23 added. This is a scope clarification, not completion of billing implementation. LB-01–15 retain their IDs.
 
