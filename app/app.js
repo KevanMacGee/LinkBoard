@@ -67,20 +67,22 @@ function load() {
     return null;
   }
 }
-function save(board = state) {
+const SAVE_FAILED_MESSAGE = '⚠️ Save failed (storage full or blocked). Please Export your data immediately to avoid losing changes.';
+function save(board = state, { warnOnFailure = true } = {}) {
   let snapshot;
   try {
     snapshot = JSON.stringify(board);
     localStorage.setItem(STORAGE_KEY, snapshot);
+    return { snapshot, savedLocally: true };
   } catch (e) {
     console.error('Save failed:', e);
-    alert('⚠️ Save failed (storage full or blocked). Please Export your data immediately to avoid losing changes.');
+    if (warnOnFailure) alert(SAVE_FAILED_MESSAGE);
+    return { snapshot, savedLocally: false };
   }
-  return snapshot;
 }
-function savePendingState() {
+function savePendingState(options) {
   // Store the edit and its pending ID together, even if the page closes mid-save.
-  return save({ ...state, _pendingSync: uid("sync") });
+  return save({ ...state, _pendingSync: uid("sync") }, options);
 }
 async function syncSavedState(snapshot) {
   if (!snapshot) return window.LinkBoardSupabase.saveState(state);
@@ -98,29 +100,32 @@ function initializeBoard(data = load(), { seedRemote = false } = {}) {
   delete state._pendingSync;
   migrateState();
   ensureValidLastColumnId();
-  if (seedRemote) return savePendingState();
+  if (seedRemote) return savePendingState().snapshot;
   if (!pending) save();
 }
-function persistState() {
-  const snapshot = savePendingState();
+function persistState({ importing = false } = {}) {
+  const { snapshot, savedLocally } = savePendingState({ warnOnFailure: !importing });
 
   if (!remotePersistenceEnabled || !window.LinkBoardSupabase) {
-    return persistQueue;
+    return Promise.resolve(savedLocally);
   }
 
   persistQueue = persistQueue
-    .then(() => {
+    .then(async () => {
       // An earlier queued save may have switched this session to local-only.
-      if (!remotePersistenceEnabled) return;
-      return syncSavedState(snapshot);
+      if (!remotePersistenceEnabled) return savedLocally;
+      await syncSavedState(snapshot);
+      return true;
     })
     .catch((error) => {
       remotePersistenceEnabled = false;
       remotePersistenceDisabledReason = error;
       console.error("Supabase save failed; falling back to local-only persistence for this session.", error);
+      return savedLocally;
     });
 
-  return persistQueue;
+  // An import needs one confirmed copy. Only wait for Supabase if the local write failed.
+  return importing && savedLocally ? Promise.resolve(true) : persistQueue;
 }
 async function bootstrapState() {
   if (!window.LinkBoardSupabase) {
@@ -877,9 +882,13 @@ document.getElementById("importFile").addEventListener("change", (e) => {
       state = imported;
       migrateState();
       ensureValidLastColumnId();
-      persistState();
+      const saved = persistState({ importing: true });
       render();
-      await showAppAlert({ title: "Import Complete", message: "Import successful!" });
+      if (await saved) {
+        await showAppAlert({ title: "Import Complete", message: "Import successful!" });
+      } else {
+        alert(SAVE_FAILED_MESSAGE);
+      }
       e.target.value = "";
     } catch (err) {
       await showAppAlert({
@@ -952,7 +961,7 @@ document.addEventListener("keydown", (e) => {
   }
   
   // "A" opens add dialog (unless typing in an input field or dialog is open)
-  if ((e.key === "a" || e.key === "A") && !dlg.open && !inInputField) {
+  if ((e.key === "a" || e.key === "A") && !inInputField && !document.querySelector("dialog[open]")) {
     e.preventDefault();
     openDialog();
   }

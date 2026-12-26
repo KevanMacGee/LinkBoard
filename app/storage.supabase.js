@@ -78,34 +78,49 @@
     return normalizeState({ columns: columns });
   }
 
+  async function readBoardRows(supabase, boardId, table, fields, orderBy) {
+    const pageSize = 1000;
+    const rows = [];
+    let total;
+    do {
+      const start = rows.length;
+      let query = supabase.from(table).select(fields, { count: "exact" }).eq("board_id", boardId);
+      if (orderBy) query = query.order(orderBy);
+      // Different columns can have cards at the same position. Break ties across pages.
+      const { data, count, error } = await query.order("id").range(start, start + pageSize - 1);
+      if (error) throw error;
+      total ??= count;
+      if (!Array.isArray(data) || !Number.isInteger(count) || count !== total) {
+        throw new Error(`Inconsistent row count for ${table}.`);
+      }
+      if (!data.length) break;
+      rows.push(...data);
+    } while (rows.length < total);
+
+    // Never replace a board or compute deletions from an incomplete result.
+    if (rows.length !== total || new Set(rows.map((row) => row.id)).size !== total) {
+      throw new Error(`Incomplete results for ${table}.`);
+    }
+    return rows;
+  }
+
   async function loadState() {
     try {
       const { supabase, DEV_BOARD_ID } = await getSupabaseConfig();
 
-      const [boardResult, columnsResult, cardsResult] = await Promise.all([
+      const [boardResult, columns, cards] = await Promise.all([
         supabase
           .from("boards")
           .select("id")
           .eq("id", DEV_BOARD_ID)
           .maybeSingle(),
-        supabase
-          .from("columns")
-          .select("id, client_id, title, position")
-          .eq("board_id", DEV_BOARD_ID)
-          .order("position", { ascending: true }),
-        supabase
-          .from("cards")
-          .select("id, client_id, board_id, column_id, title, url, note, position")
-          .eq("board_id", DEV_BOARD_ID)
-          .order("position", { ascending: true }),
+        readBoardRows(supabase, DEV_BOARD_ID, "columns", "id, client_id, title, position", "position"),
+        readBoardRows(
+          supabase, DEV_BOARD_ID, "cards", "id, client_id, board_id, column_id, title, url, note, position", "position"
+        ),
       ]);
 
       if (boardResult.error) throw boardResult.error;
-      if (columnsResult.error) throw columnsResult.error;
-      if (cardsResult.error) throw cardsResult.error;
-
-      const columns = columnsResult.data || [];
-      const cards = cardsResult.data || [];
 
       if (!boardResult.data && columns.length === 0 && cards.length === 0) {
         return { status: "empty", state: null };
@@ -132,22 +147,10 @@
     const normalizedState = normalizeState(state);
     const { supabase, DEV_OWNER_ID, DEV_BOARD_ID } = await getSupabaseConfig();
 
-    const [existingColumnsResult, existingCardsResult] = await Promise.all([
-      supabase
-        .from("columns")
-        .select("id, client_id")
-        .eq("board_id", DEV_BOARD_ID),
-      supabase
-        .from("cards")
-        .select("id, client_id")
-        .eq("board_id", DEV_BOARD_ID),
+    const [existingColumns, existingCards] = await Promise.all([
+      readBoardRows(supabase, DEV_BOARD_ID, "columns", "id, client_id"),
+      readBoardRows(supabase, DEV_BOARD_ID, "cards", "id, client_id"),
     ]);
-
-    if (existingColumnsResult.error) throw existingColumnsResult.error;
-    if (existingCardsResult.error) throw existingCardsResult.error;
-
-    const existingColumns = existingColumnsResult.data || [];
-    const existingCards = existingCardsResult.data || [];
 
     const columnIdByClientId = new Map();
     existingColumns.forEach((row) => {
