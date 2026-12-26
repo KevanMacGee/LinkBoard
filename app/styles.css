@@ -118,6 +118,22 @@ h1 .dot {
   opacity: 0.4;
   outline: none;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .row-nav {
+    animation: rowNavHighlight 1.4s ease-in-out 150ms;
+  }
+  /* Wait until the loading screen has faded away. */
+  #loading ~ header .row-nav {
+    animation-play-state: paused;
+  }
+}
+@keyframes rowNavHighlight {
+  35% {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
 @media (min-width: 1281px) {
   .bar {
     grid-template-columns: 1fr minmax(0, 600px) minmax(max-content, 1fr);
