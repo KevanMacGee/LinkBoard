@@ -1165,28 +1165,17 @@ function renderColsManager() {
         }, 0);
       };
       
-      // Remove any existing listeners to avoid duplicates
-      radioDelete.removeEventListener("change", handleRadioChange);
-      radioMove.removeEventListener("change", handleRadioChange);
-      radioDelete.removeEventListener("click", handleRadioChange);
-      radioMove.removeEventListener("click", handleRadioChange);
-      radioDelete.removeEventListener("input", handleRadioChange);
-      radioMove.removeEventListener("input", handleRadioChange);
-      
-      // Add fresh event listeners (change, click, and input for maximum reliability)
       radioDelete.addEventListener("change", handleRadioChange);
       radioMove.addEventListener("change", handleRadioChange);
-      radioDelete.addEventListener("click", handleRadioChange);
-      radioMove.addEventListener("click", handleRadioChange);
-      radioDelete.addEventListener("input", handleRadioChange);
-      radioMove.addEventListener("input", handleRadioChange);
-      
+
       setupDialog();
       dlgColDel.returnValue = "";
       dlgColDel.showModal();
       dlgColDel.addEventListener(
         "close",
         function onClose() {
+          radioDelete.removeEventListener("change", handleRadioChange);
+          radioMove.removeEventListener("change", handleRadioChange);
           if (dlgColDel.returnValue === "cancel") return;
           
           // No need to validate - button is disabled if no selection
