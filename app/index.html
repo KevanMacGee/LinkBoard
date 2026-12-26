@@ -32,9 +32,19 @@
           </div>
         </div>
         <div class="actions" style="justify-content: flex-end">
-          <button id="btnAdd">Add a Link</button>
-          <button id="btnCols">Manage Columns</button>
-          <button id="btnTheme" title="Toggle dark/light">🌙 Dark</button>
+          <div class="action-group">
+            <button id="btnAdd">Add a Link</button>
+            <button id="btnCols">Manage Columns</button>
+          </div>
+          <div class="action-group">
+            <button id="btnTheme" title="Toggle dark/light">🌙 Dark</button>
+            <button id="btnPrevRow" class="row-nav" type="button" aria-label="Previous row" title="Previous row" disabled>
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" /></svg>
+            </button>
+            <button id="btnNextRow" class="row-nav" type="button" aria-label="Next row" title="Next row" disabled>
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" /></svg>
+            </button>
+          </div>
         </div>
       </div>
     </header>

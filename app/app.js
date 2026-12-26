@@ -354,6 +354,7 @@ function render() {
     boardEl.appendChild(colEl);
     makeSortable(list);
   }
+  requestAnimationFrame(measureRows);
 }
 
 function matches(card, q) {
@@ -915,6 +916,50 @@ document.getElementById("btnReset").addEventListener("click", () => {
     }
   }
 });
+
+// ——— Row navigation ———
+const pageHeader = document.querySelector("body > header");
+const prevRowBtn = document.getElementById("btnPrevRow");
+const nextRowBtn = document.getElementById("btnNextRow");
+const rowTolerance = 1; // Allow for fractional scroll positions at different zoom levels.
+let rowTops = [];
+
+function measureRows() {
+  const headerHeight = pageHeader.offsetHeight;
+  const page = document.documentElement;
+  const maxScroll = page.scrollHeight - page.clientHeight;
+  // Columns share a top within each grid row. Short trailing rows share the last reachable stop.
+  const tops = new Set();
+  for (const column of boardEl.children) {
+    tops.add(Math.min(column.offsetTop - headerHeight, maxScroll));
+  }
+  rowTops = [...tops];
+  updateRowButtons();
+}
+
+function updateRowButtons() {
+  const y = window.scrollY;
+  prevRowBtn.toggleAttribute("disabled", !rowTops.length || y <= rowTops[0] + rowTolerance);
+  nextRowBtn.toggleAttribute("disabled", rowTops.length < 2 || y >= rowTops.at(-1) - rowTolerance);
+}
+
+function goToRow(direction) {
+  const y = window.scrollY;
+  // The first row is already in view at the top of the page, below the search hint.
+  const top = direction === "next"
+    ? rowTops.find((stop, index) => index > 0 && stop > y + rowTolerance)
+    : rowTops.findLast((stop) => stop < y - rowTolerance);
+  if (top === undefined) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top, behavior: reducedMotion ? "instant" : "smooth" });
+}
+
+prevRowBtn.addEventListener("click", () => goToRow("previous"));
+nextRowBtn.addEventListener("click", () => goToRow("next"));
+window.addEventListener("scroll", updateRowButtons, { passive: true });
+window.addEventListener("resize", measureRows);
+new ResizeObserver(measureRows).observe(pageHeader);
 
 // ——— Search & Keyboard ———
 searchEl.addEventListener("input", render);
