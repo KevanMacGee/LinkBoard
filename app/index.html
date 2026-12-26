@@ -14,7 +14,13 @@
     </div>
     <header>
       <div class="bar">
-        <div style="display: flex; align-items: center; gap: 12px">
+        <div class="actions brand">
+          <button class="sidebar-toggle" type="button" popovertarget="sidebar" aria-label="Board options" title="Board options">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+              <rect x="2" y="3" width="16" height="14" rx="2.5" />
+              <path d="M7 3v14" />
+            </svg>
+          </button>
           <h1>
             <span class="dot"></span> LinkBoard
           </h1>
@@ -34,10 +40,6 @@
         <div class="actions" style="justify-content: flex-end">
           <div class="action-group">
             <button id="btnAdd">Add a Link</button>
-            <button id="btnCols">Manage Columns</button>
-          </div>
-          <div class="action-group">
-            <button id="btnTheme" title="Toggle dark/light">🌙 Dark</button>
             <button id="btnPrevRow" class="row-nav" type="button" aria-label="Previous row" title="Previous row" disabled>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" /></svg>
             </button>
@@ -48,6 +50,26 @@
         </div>
       </div>
     </header>
+    <aside id="sidebar" class="sidebar" popover aria-labelledby="sidebarTitle">
+      <div class="dlg-head">
+        <h2 id="sidebarTitle">Board options</h2>
+        <button class="btn-icon" type="button" popovertarget="sidebar" popovertargetaction="hide"
+          aria-label="Close sidebar" title="Close sidebar" autofocus>✕</button>
+      </div>
+      <div class="actions">
+        <button id="btnCols" type="button">
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="2" y="3" width="16" height="14" rx="2.5" />
+            <path d="M7.5 3v14M12.5 3v14" />
+          </svg>
+          Manage Columns
+        </button>
+        <button id="btnTheme" type="button" title="Toggle dark/light">
+          <span class="theme-icon" aria-hidden="true">🌙</span>
+          <span class="theme-label">Dark</span>
+        </button>
+      </div>
+    </aside>
     <div id="searchHint" class="search-hint" aria-live="polite" aria-atomic="true"></div>
 
     <div class="wrap">

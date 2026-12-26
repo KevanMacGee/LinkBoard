@@ -2,9 +2,11 @@
 const THEME_KEY = "linkboard.theme";
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
-  const b = document.getElementById("btnTheme");
-  if (b) {
-    b.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
+  const button = document.getElementById("btnTheme");
+  if (button) {
+    const dark = theme === "dark";
+    button.querySelector(".theme-icon").textContent = dark ? "☀️" : "🌙";
+    button.querySelector(".theme-label").textContent = dark ? "Light" : "Dark";
   }
 }
 (function initTheme() {
@@ -961,6 +963,16 @@ window.addEventListener("scroll", updateRowButtons, { passive: true });
 window.addEventListener("resize", measureRows);
 new ResizeObserver(measureRows).observe(pageHeader);
 
+// ——— Board options ———
+const sidebar = document.getElementById("sidebar");
+sidebar.addEventListener("focusout", (event) => {
+  if (event.relatedTarget && !sidebar.contains(event.relatedTarget)) sidebar.hidePopover();
+});
+document.getElementById("btnCols").addEventListener("click", () => {
+  sidebar.hidePopover();
+  openColsDialog();
+});
+
 // ——— Search & Keyboard ———
 searchEl.addEventListener("input", render);
 if (searchClearEl) {
@@ -995,13 +1007,13 @@ document.addEventListener("keydown", (e) => {
   // "A" opens add dialog (unless typing in an input field or dialog is open)
   if ((e.key === "a" || e.key === "A") && !inInputField && !document.querySelector("dialog[open]")) {
     e.preventDefault();
+    sidebar.hidePopover();
     openDialog();
   }
 });
 
 // ——— Buttons ———
 document.getElementById("btnAdd").addEventListener("click", () => openDialog());
-document.getElementById("btnCols").addEventListener("click", () => openColsDialog());
 
 // ——— Column Manager ———
 const dlgCols = document.getElementById("dlgCols");
