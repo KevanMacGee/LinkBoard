@@ -8,7 +8,7 @@ function applyTheme(theme) {
   }
 }
 (function initTheme() {
-  let saved = localStorage.getItem(THEME_KEY);
+  let saved = readStoredValue(THEME_KEY);
   if (!saved) {
     const mql = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
     saved = mql && mql.matches ? "dark" : "light";
@@ -53,32 +53,56 @@ let remotePersistenceEnabled = false;
 let remotePersistenceDisabledReason = null;
 let persistQueue = Promise.resolve();
 
-function load() {
+function readStoredValue(key) {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
-function save() {
+function load() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return JSON.parse(readStoredValue(STORAGE_KEY));
+  } catch {
+    return null;
+  }
+}
+function save(board = state) {
+  let snapshot;
+  try {
+    snapshot = JSON.stringify(board);
+    localStorage.setItem(STORAGE_KEY, snapshot);
   } catch (e) {
     console.error('Save failed:', e);
     alert('⚠️ Save failed (storage full or blocked). Please Export your data immediately to avoid losing changes.');
   }
+  return snapshot;
 }
-function getLocalSeedState() {
-  let nextState = load();
-  if (!nextState) nextState = createInitialState();
-  state = nextState;
+function savePendingState() {
+  // Store the edit and its pending ID together, even if the page closes mid-save.
+  return save({ ...state, _pendingSync: uid("sync") });
+}
+async function syncSavedState(snapshot) {
+  if (!snapshot) return window.LinkBoardSupabase.saveState(state);
+
+  const board = JSON.parse(snapshot);
+  delete board._pendingSync;
+  await window.LinkBoardSupabase.saveState(board);
+
+  // An older save must never clear a newer edit, including one from another tab.
+  if (readStoredValue(STORAGE_KEY) === snapshot) save(board);
+}
+function initializeBoard(data = load(), { seedRemote = false } = {}) {
+  const pending = data?._pendingSync;
+  state = data || createInitialState();
+  delete state._pendingSync;
   migrateState();
   ensureValidLastColumnId();
-  save();
-  return state;
+  if (seedRemote) return savePendingState();
+  if (!pending) save();
 }
 function persistState() {
-  save();
+  const snapshot = savePendingState();
 
   if (!remotePersistenceEnabled || !window.LinkBoardSupabase) {
     return persistQueue;
@@ -88,7 +112,7 @@ function persistState() {
     .then(() => {
       // An earlier queued save may have switched this session to local-only.
       if (!remotePersistenceEnabled) return;
-      return window.LinkBoardSupabase.saveState(state);
+      return syncSavedState(snapshot);
     })
     .catch((error) => {
       remotePersistenceEnabled = false;
@@ -100,27 +124,35 @@ function persistState() {
 }
 async function bootstrapState() {
   if (!window.LinkBoardSupabase) {
-    getLocalSeedState();
+    initializeBoard();
     return;
   }
 
   const result = await window.LinkBoardSupabase.loadState();
+  const local = load();
   if (result.status === "ok" && result.state) {
-    console.log("Loading from Supabase");
-    state = result.state;
-    migrateState();
-    ensureValidLastColumnId();
-    save();
+    if (
+      local?._pendingSync &&
+      Array.isArray(local.columns) &&
+      local.columns.length > 0 &&
+      JSON.stringify(local.columns) !== JSON.stringify(result.state.columns)
+    ) {
+      // Keep both copies intact until the next user edit resumes sync.
+      initializeBoard(local);
+    } else {
+      console.log("Loading from Supabase");
+      initializeBoard(result.state);
+    }
     remotePersistenceEnabled = true;
     remotePersistenceDisabledReason = null;
     return;
   }
 
-  const fallbackState = getLocalSeedState();
+  const snapshot = initializeBoard(local, { seedRemote: result.status === "empty" });
   if (result.status === "empty") {
     try {
       console.log("Seeding Supabase from local data");
-      await window.LinkBoardSupabase.saveState(fallbackState);
+      await syncSavedState(snapshot);
       remotePersistenceEnabled = true;
       remotePersistenceDisabledReason = null;
       return;
@@ -137,20 +169,13 @@ async function bootstrapState() {
   console.log("Using local fallback (Supabase unavailable)");
   console.warn("Supabase unavailable; rendering local data without remote sync.", remotePersistenceDisabledReason);
 }
-function readStoredColumnId() {
-  try {
-    return localStorage.getItem(LAST_COLUMN_KEY);
-  } catch {
-    return null;
-  }
-}
 function columnExists(id, columns = state.columns) {
   if (!id || !Array.isArray(columns)) return false;
   const idStr = String(id);
   return columns.some((c) => String(c.id) === idStr);
 }
 function getLastColumnId(columns = state.columns) {
-  const stored = readStoredColumnId();
+  const stored = readStoredValue(LAST_COLUMN_KEY);
   if (!stored) return null;
   return columnExists(stored, columns) ? stored : null;
 }
@@ -177,7 +202,7 @@ function clearLastColumnId() {
   }
 }
 function ensureValidLastColumnId(columns = state.columns) {
-  const stored = readStoredColumnId();
+  const stored = readStoredValue(LAST_COLUMN_KEY);
   if (!stored) return;
   if (!columnExists(stored, columns)) {
     clearLastColumnId();
@@ -996,7 +1021,8 @@ function openColsDialog() {
 }
 
 function renderColsManager() {
-  syncColsInputs();
+  // Only carry input values across redraws of the same open dialog.
+  if (dlgCols.open) syncColsInputs();
   colsList.innerHTML = "";
   const columns = getWorkingColumns();
   columns.forEach((c, idx) => {
@@ -1307,7 +1333,7 @@ async function bootstrapApp() {
     await bootstrapState();
   } catch (error) {
     console.error("Bootstrap failed; rendering local-only data.", error);
-    getLocalSeedState();
+    initializeBoard();
   }
 
   render();

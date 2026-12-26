@@ -52,7 +52,12 @@
         }
       }
       (function initTheme() {
-        let saved = localStorage.getItem(THEME_KEY);
+        let saved;
+        try {
+          saved = localStorage.getItem(THEME_KEY);
+        } catch {
+          saved = null;
+        }
         if (!saved) {
           const mql = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
           saved = mql && mql.matches ? "dark" : "light";
