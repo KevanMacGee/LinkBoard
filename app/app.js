@@ -931,22 +931,11 @@ document.addEventListener("keydown", (e) => {
   // Check if user is typing in an input field
   const inInputField = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
   
-  // Escape key closes any open dialog
+  // Cancel a nested prompt before its parent so the draft stays open.
   if (e.key === "Escape") {
-    if (dlg.open) {
-      dlg.close("cancel");
-      e.preventDefault();
-    } else if (dlgCols.open) {
-      dlgCols.close("cancel");
-      e.preventDefault();
-    } else if (dlgColDel.open) {
-      dlgColDel.close("cancel");
-      e.preventDefault();
-    } else if (dlgAddCol.open) {
-      dlgAddCol.close("cancel");
-      e.preventDefault();
-    } else if (dlgConfirm.open) {
-      dlgConfirm.close("cancel");
+    const dialog = [dlgConfirm, dlgAddCol, dlgColDel, dlg, dlgCols].find((item) => item.open);
+    if (dialog) {
+      dialog.close("cancel");
       e.preventDefault();
     } else if (document.getElementById("dlgBm").open) {
       document.getElementById("dlgBm").close();
