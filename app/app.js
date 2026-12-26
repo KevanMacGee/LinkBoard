@@ -85,7 +85,11 @@ function persistState() {
   }
 
   persistQueue = persistQueue
-    .then(() => window.LinkBoardSupabase.saveState(state))
+    .then(() => {
+      // An earlier queued save may have switched this session to local-only.
+      if (!remotePersistenceEnabled) return;
+      return window.LinkBoardSupabase.saveState(state);
+    })
     .catch((error) => {
       remotePersistenceEnabled = false;
       remotePersistenceDisabledReason = error;
@@ -805,7 +809,12 @@ document.getElementById("importFile").addEventListener("change", (e) => {
         
         // Validate each card
         for (const card of col.cards) {
-          if (!card || typeof card !== "object") {
+          if (
+            !card ||
+            typeof card !== "object" ||
+            (card.title != null && typeof card.title !== "string") ||
+            (card.note != null && typeof card.note !== "string")
+          ) {
             throw new Error("Invalid card structure");
           }
           if (typeof card.id !== "string" && typeof card.id !== "number") {
