@@ -644,7 +644,8 @@ function openDialog(card = null, colId = null) {
     currentColChangeHandler = null;
   }
   
-  // Handle "Create New Column" selection
+  // Keep the last real destination while the new-column prompt is open.
+  let selectedColId;
   const handleColChange = () => {
     if (fCol.value === "__new__") {
       // Open the Add Column dialog
@@ -654,18 +655,12 @@ function openDialog(card = null, colId = null) {
       requestAnimationFrame(() => newColName.focus());
       
       dlgAddCol.addEventListener("close", function onNewColClose() {
-        if (dlgAddCol.returnValue === "cancel") {
-          // User cancelled - reset to first column
-          fCol.value = state.columns[0]?.id || "";
-          return;
-        }
-        
         const title = newColName.value.trim();
-        if (!title) {
-          fCol.value = state.columns[0]?.id || "";
+        if (dlgAddCol.returnValue === "cancel" || !title) {
+          fCol.value = selectedColId;
           return;
         }
-        
+
         // Create the new column
         const newCol = { id: uid(), title: title, cards: [] };
         state.columns.push(newCol);
@@ -674,15 +669,14 @@ function openDialog(card = null, colId = null) {
         
         // Refresh dropdown and select new column
         populateColDropdown();
-        fCol.value = newCol.id; // Auto-select the newly created column
+        selectedColId = newCol.id;
+        fCol.value = selectedColId;
       }, { once: true });
+    } else {
+      selectedColId = fCol.value;
     }
   };
-  
-  // Store reference and add the listener
-  currentColChangeHandler = handleColChange;
-  fCol.addEventListener("change", handleColChange);
-  
+
   if (card) {
     dlgTitle.textContent = "Edit Link";
     fUrl.value = card.url;
@@ -751,6 +745,10 @@ function openDialog(card = null, colId = null) {
       { once: true }
     );
   }
+
+  selectedColId = fCol.value;
+  currentColChangeHandler = handleColChange;
+  fCol.addEventListener("change", handleColChange);
   requestAnimationFrame(() => fUrl.focus());
 }
 
