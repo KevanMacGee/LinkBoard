@@ -64,9 +64,38 @@
           </svg>
           Manage Columns
         </button>
+        <button id="btnBookmarklet" type="button">
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4.5 17.5v-13a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v13L10 14z" />
+          </svg>
+          Bookmarklet
+        </button>
         <button id="btnTheme" type="button" title="Toggle dark/light">
           <span class="theme-icon" aria-hidden="true">🌙</span>
           <span class="theme-label">Dark</span>
+        </button>
+      </div>
+      <div class="actions">
+        <button id="btnExport" type="button">
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 2.5v10m-4-4 4 4 4-4M3 12v3.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12" />
+          </svg>
+          Export
+        </button>
+        <button id="btnImport" type="button">
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M10 12.5v-10m-4 4 4-4 4 4M3 12v3.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12" />
+          </svg>
+          Import
+        </button>
+        <input id="importFile" type="file" accept="application/json" hidden />
+      </div>
+      <div class="actions">
+        <button id="btnReset" type="button" class="danger" title="Clear all bookmarks">
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M3 3v5h5M3 8a7.25 7.25 0 1 1 .6 5.5" />
+          </svg>
+          Reset
         </button>
       </div>
     </aside>
@@ -74,14 +103,6 @@
 
     <div class="wrap">
       <div id="board" class="board" role="list" aria-label="Link columns"></div>
-    </div>
-
-    <div class="bottom-actions">
-      <button id="btnExport">Export</button>
-      <label class="btn" for="importFile">Import</label>
-      <input id="importFile" type="file" accept="application/json" hidden />
-      <button id="btnBookmarklet">Bookmarklet</button>
-      <button id="btnReset" class="danger" title="Clear all data">Reset</button>
     </div>
 
     <p class="hint" style="margin-top: 8px; margin-bottom: 0; padding-bottom: 16px; text-align: center; font-size: 15px;">

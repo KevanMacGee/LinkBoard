@@ -76,8 +76,7 @@ h1 .dot {
   flex-wrap: nowrap;
   gap: 12px;
 }
-.actions button,
-.actions label.btn {
+.actions button {
   appearance: none;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
@@ -91,9 +90,7 @@ h1 .dot {
   outline: none;
 }
 .actions button:hover,
-.actions label.btn:hover,
-.actions button:focus,
-.actions label.btn:focus {
+.actions button:focus {
   outline: 2px solid rgba(37, 99, 235, 0.18);
 }
 .action-group {
@@ -175,6 +172,8 @@ h1 .dot {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .sidebar {
   position: fixed;
@@ -183,11 +182,17 @@ h1 .dot {
   padding: 0;
   width: min(264px, calc(100% - 36px));
   height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   color: var(--text);
   background: linear-gradient(180deg, var(--panel), var(--panel-2));
   border: 1px solid #e5e7eb;
   border-radius: 0 var(--radius) var(--radius) 0;
   box-shadow: var(--shadow);
+}
+.sidebar:popover-open {
+  display: flex;
+  flex-direction: column;
 }
 .sidebar .btn-icon {
   width: 36px;
@@ -200,6 +205,12 @@ h1 .dot {
   display: grid;
   gap: 12px;
   padding: 16px;
+}
+.sidebar .actions + .actions {
+  border-top: 1px solid var(--border, #e5e7eb);
+}
+.sidebar .actions:last-child {
+  margin-top: auto;
 }
 .sidebar .actions button {
   display: flex;
@@ -543,41 +554,7 @@ textarea {
   font-weight: 600;
 }
 
-/* Bottom Actions */
-.bottom-actions {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 18px;
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 20px;
-  margin-bottom: 20px;
-}
-.bottom-actions button,
-.bottom-actions label.btn {
-  appearance: none;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 8px 12px;
-  cursor: pointer;
-  color: var(--text);
-  background: linear-gradient(180deg, #f3f6fb, #e9eef7);
-  box-shadow: var(--shadow);
-  font-family: inherit;
-  text-decoration: none;
-  outline: none;
-}
-.bottom-actions button:hover,
-.bottom-actions label.btn:hover,
-.bottom-actions button:focus,
-.bottom-actions label.btn:focus {
-  outline: 2px solid rgba(37, 99, 235, 0.18);
-}
-
-/* Shared danger button styles */
-.actions button.danger,
-.bottom-actions button.danger {
+.actions button.danger {
   background: linear-gradient(180deg, #ffe4e6, #fecaca);
   color: #7f1d1d;
   border-color: #fecaca;
@@ -696,9 +673,6 @@ textarea {
   border-color: #3a3a3a;
 }
 [data-theme="dark"] .actions button,
-[data-theme="dark"] .actions label.btn,
-[data-theme="dark"] .bottom-actions button,
-[data-theme="dark"] .bottom-actions label.btn,
 [data-theme="dark"] .pill {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
   border: 1px solid var(--border);
@@ -709,8 +683,7 @@ textarea {
 }
 /* Shared danger styles in dark mode */
 [data-theme="dark"] .pill.danger,
-[data-theme="dark"] .actions button.danger,
-[data-theme="dark"] .bottom-actions button.danger {
+[data-theme="dark"] .actions button.danger {
   background: linear-gradient(180deg, rgba(255, 64, 64, 0.18), rgba(64, 0, 0, 0.08));
   color: #ffdada;
   border-color: #5a1d1d;

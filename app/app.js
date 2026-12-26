@@ -807,9 +807,12 @@ document.getElementById("btnExport").addEventListener("click", () => {
   a.remove();
   URL.revokeObjectURL(url);
 });
-document.getElementById("importFile").addEventListener("change", (e) => {
+const importFile = document.getElementById("importFile");
+document.getElementById("btnImport").addEventListener("click", () => importFile.click());
+importFile.addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  sidebar.hidePopover();
   const reader = new FileReader();
   reader.onload = async () => {
     try {
@@ -904,6 +907,7 @@ document.getElementById("importFile").addEventListener("change", (e) => {
 document.getElementById("btnReset").addEventListener("click", () => {
   if (confirm("Clear all LinkBoard data? This will delete ALL your bookmarks.")) {
     if (confirm("This is permanent. Are you sure?")) {
+      sidebar.hidePopover();
       const columns = Array.isArray(state.columns) && state.columns.length
         ? state.columns.map((col, idx) => ({
             id: col.id || uid(),
@@ -1298,6 +1302,7 @@ btnAddCol.addEventListener("click", () => {
 // Bookmarklet support
 const bmDlg = document.getElementById("dlgBm");
 document.getElementById("btnBookmarklet").addEventListener("click", () => {
+  sidebar.hidePopover();
   const here = location.href.split("#")[0];
   // Build the bookmarklet JavaScript code - uses location.href to avoid popup blockers
   const js = `javascript:(function(){var u=encodeURIComponent(location.href),t=encodeURIComponent(document.title);location.href="${here}?add="+u+"&title="+t;})();`;
